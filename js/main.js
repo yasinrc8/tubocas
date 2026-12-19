@@ -12,6 +12,7 @@
   phEls.forEach(el => { el.dataset.esPh = el.getAttribute('placeholder') || ''; });
   const esTitle = document.title;
   let current = 'es';
+  const page = document.body.dataset.page || 'index';
 
   function t(key) {
     return (T[current] && T[current][key]) || (T.es && T.es[key]) || '';
@@ -31,12 +32,20 @@
     });
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    document.title = lang === 'es' ? esTitle : (dict['meta.title'] || esTitle);
+    document.title = lang === 'es' ? esTitle : (dict['meta.' + page] || dict['meta.title'] || esTitle);
     $$('.lang button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
     try { localStorage.setItem('tubocas-lang', lang); } catch (e) {}
     const url = new URL(location.href);
-    url.searchParams.set('lang', lang);
+    if (lang === 'es') url.searchParams.delete('lang'); else url.searchParams.set('lang', lang);
     history.replaceState(null, '', url);
+    // Mantener el idioma al pasar de una página a otra
+    $$('a[href]').forEach(a => {
+      const href = a.getAttribute('href');
+      if (!/^[a-z-]+\.html/.test(href)) return;
+      const [path, hash] = href.split('#');
+      const base = path.split('?')[0];
+      a.setAttribute('href', base + (lang === 'es' ? '' : '?lang=' + lang) + (hash ? '#' + hash : ''));
+    });
     updateCalc();
   }
 
@@ -52,23 +61,8 @@
     burger.classList.remove('open'); nav.classList.remove('open');
   }));
 
-  /* ---------- Enlace activo según la sección ---------- */
-  const navLinks = $$('.nav > ul > li > a');
-  const sectionToTop = {
-    inicio: 'inicio', areas: 'inicio',
-    empresa: 'empresa', historia: 'empresa', instalaciones: 'empresa', equipo: 'empresa', idi: 'empresa',
-    pellet: 'pellet', medioambiente: 'pellet', ahorro: 'pellet', 'fabrica-pellet': 'pellet',
-    calderas: 'calderas', 'fabrica-calderas': 'calderas', sectores: 'calderas', postventa: 'calderas',
-    briquetas: 'briquetas', faq: 'faq', contacto: 'contacto'
-  };
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      const top = sectionToTop[e.target.id];
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + top && !a.classList.contains('btn')));
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  $$('main section[id]').forEach(s => spy.observe(s));
+  /* ---------- Página actual en el menú ---------- */
+  $$('.nav a[data-page]').forEach(a => a.classList.toggle('current', a.dataset.page === page));
 
   /* ---------- Botón subir ---------- */
   const totop = $('#totop');
@@ -109,8 +103,8 @@
     $('#calcSave').textContent = euro(v - pellet);
     $('#calcSave10').textContent = euro((v - pellet) * 10);
   }
-  range.addEventListener('input', () => { input.value = range.value; updateCalc(); });
-  input.addEventListener('input', () => { range.value = Math.min(+input.value || 0, +range.max); updateCalc(); });
+  if (range) range.addEventListener('input', () => { input.value = range.value; updateCalc(); });
+  if (input) input.addEventListener('input', () => { range.value = Math.min(+input.value || 0, +range.max); updateCalc(); });
 
   /* ---------- Galería (lightbox) ---------- */
   const lb = $('#lightbox'), lbImg = $('img', lb);
@@ -156,7 +150,7 @@
   }));
 
   /* ---------- Año ---------- */
-  $('#year').textContent = new Date().getFullYear();
+  const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
 
   /* ---------- Idioma inicial ---------- */
   let initial = new URLSearchParams(location.search).get('lang');

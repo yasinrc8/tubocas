@@ -3,11 +3,22 @@
 Web corporativa de Tubocás S.L. (Huéscar, Granada) en **español, inglés y árabe**.
 
 ## Estructura
-- `index.html` — página completa (los textos en español están aquí).
-- `js/i18n.js` — traducciones al inglés (`en`) y árabe (`ar`).
+Páginas:
+- `index.html` — Inicio: presentación, cifras, áreas de negocio, quiénes somos, avance de briquetas, sectores.
+- `empresa.html` — Historia, instalaciones y equipo.
+- `pellet.html` — Pellet Tupellets, formatos, medio ambiente, calculadora de ahorro y fábrica de pellet.
+- `calderas.html` — Productos, fábrica de calderas, casos de éxito y servicio post venta.
+- `briquetas.html` — Nueva línea de briquetas de madera.
+- `proyectos.html` — I+D+i, grupos operativos y subvenciones.
+- `contacto.html` — Datos de contacto, mapa, formulario y preguntas frecuentes.
+
+Recursos:
+- `js/i18n.js` — traducciones al inglés (`en`) y árabe (`ar`). El español está en los propios HTML.
 - `js/main.js` — cambio de idioma (con RTL para árabe), menú, galerías, calculadora y formularios.
 - `css/styles.css` — estilos con los colores del logo (rojo `#DC021B`, gris `#C3BFBC`).
 - `img/` — logo e imágenes de la empresa.
+
+El menú, la cabecera y el pie se repiten en cada página: si se cambia uno, hay que cambiarlo en todas.
 
 ## Uso
 Es un sitio estático: basta con abrir `index.html` o subir la carpeta a cualquier hosting.
